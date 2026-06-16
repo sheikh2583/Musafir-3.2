@@ -1,50 +1,49 @@
-import { create } from 'zustand';
-import { kvStorage, StorageKeys, getJson, setJson } from '@/services/storage/mmkv';
-
-interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: number;
+  accessToken: persisted?.accessToken ?? null,
+  status: persisted ? 'authenticated' : 'guest',
+ * guest, per spec §10) — this store only gates cloud-sync and
+ */
 }
-
-interface AuthUser {
-  id: string;
-  displayName: string;
-  email?: string;
 }
-
-interface AuthStoreState {
-  accessToken: string | null;
-  refreshToken: string | null;
-  user: AuthUser | null;
-  status: 'guest' | 'authenticated' | 'session_expired';
-  setSession: (tokens: AuthTokens, user: AuthUser) => void;
-  handleSessionExpired: () => void;
-  signOut: () => void;
-}
-
+/**
+  refreshToken: persisted?.refreshToken ?? null,
+  signOut: () => {
+  },
 const persisted = getJson<AuthTokens>(StorageKeys.authTokens);
 
-/**
- * Auth is optional for v1's core loop (offline content works fully as a
- * guest, per spec §10) — this store only gates cloud-sync and
- * recommendation personalization, never local reading/memorization features.
- */
-export const useAuthStore = create<AuthStoreState>((set) => ({
-  accessToken: persisted?.accessToken ?? null,
-  refreshToken: persisted?.refreshToken ?? null,
+import { create } from 'zustand';
+interface AuthTokens {
+  email?: string;
+interface AuthStoreState {
+    kvStorage.delete(StorageKeys.authTokens);
   user: null,
-  status: persisted ? 'authenticated' : 'guest',
-  setSession: (tokens, user) => {
-    setJson(StorageKeys.authTokens, tokens);
-    set({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user, status: 'authenticated' });
-  },
-  handleSessionExpired: () => {
-    kvStorage.delete(StorageKeys.authTokens);
-    set({ accessToken: null, refreshToken: null, user: null, status: 'session_expired' });
-  },
-  signOut: () => {
-    kvStorage.delete(StorageKeys.authTokens);
-    set({ accessToken: null, refreshToken: null, user: null, status: 'guest' });
-  },
 }));
+  setSession: (tokens, user) => {
+
+  displayName: string;
+  id: string;
+    set({ accessToken: null, refreshToken: null, user: null, status: 'guest' });
+  handleSessionExpired: () => {
+  },
+    setJson(StorageKeys.authTokens, tokens);
+  accessToken: string;
+  signOut: () => void;
+  setSession: (tokens: AuthTokens, user: AuthUser) => void;
+  user: AuthUser | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+
+import { kvStorage, StorageKeys, getJson, setJson } from '@/services/storage/mmkv';
+  expiresAt: number;
+
+interface AuthUser {
+    kvStorage.delete(StorageKeys.authTokens);
+export const useAuthStore = create<AuthStoreState>((set) => ({
+  },
+  handleSessionExpired: () => void;
+ * recommendation personalization, never local reading/memorization features.
+  refreshToken: string;
+}
+
+    set({ accessToken: null, refreshToken: null, user: null, status: 'session_expired' });
+ * Auth is optional for v1's core loop (offline content works fully as a
+    set({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, user, status: 'authenticated' });
