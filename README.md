@@ -1,6 +1,6 @@
-# Mutqin
+# Musafir
 
-Mutqin is an offline-first Islamic learning application built with React Native, Expo, and Expo Router. It combines Quran reading, an Islamic reference library, daily worship utilities, local progress tracking, and an in-development AI-assisted Hifz workflow.
+Musafir is an offline-first Islamic learning application built with React Native, Expo, and Expo Router. It combines Quran reading, an Islamic reference library, daily worship utilities, local progress tracking, and an in-development AI-assisted Hifz workflow.
 
 ## Current project status
 
@@ -14,7 +14,7 @@ The Android application is usable as a development build, but it is not yet prod
 | Home | Live prayer summary, date-based daily ayah and hadith, Hifz progress, and quick actions |
 | Hifz | Session setup, recording, evaluation contract, word-level results, summary, and revision tracking are scaffolded |
 | Settings and onboarding | Theme, notification preferences, language scaffolding, permissions, and onboarding flow |
-| Backend | The general Mutqin API, authentication, cloud synchronization, and production AI hosting are not deployed |
+| Backend | The general Musafir API, authentication, cloud synchronization, and production AI hosting are not deployed |
 
 ## Offline content
 
@@ -25,7 +25,7 @@ The bundled [`assets/db/quran-content.db`](assets/db/quran-content.db) currently
 - 70 verified duas
 - 99 Names of Allah
 
-The database is installed automatically on first launch. When the bundled content version changes, Mutqin replaces reference-content tables while preserving user-owned bookmarks and Hifz progress.
+The database is installed automatically on first launch. When the bundled content version changes, Musafir replaces reference-content tables while preserving user-owned bookmarks and Hifz progress.
 
 ## Prayer-time behavior
 
@@ -59,7 +59,7 @@ Install the dependencies:
 npm install
 ```
 
-Mutqin uses native modules and should be run with a development client rather than Expo Go.
+Musafir uses native modules and should be run with a development client rather than Expo Go.
 
 ### Android over USB
 
@@ -70,7 +70,7 @@ adb reverse tcp:8081 tcp:8081
 npx expo start --dev-client --localhost --clear
 ```
 
-Open the installed Mutqin development app on the phone. After the first successful start, `--clear` is normally unnecessary unless Metro has stale assets or cached modules.
+Open the installed Musafir development app on the phone. After the first successful start, `--clear` is normally unnecessary unless Metro has stale assets or cached modules.
 
 To create/install a local native development build:
 
@@ -85,17 +85,17 @@ Alternatively, create an EAS development APK using the `development` profile in 
 Optional environment variables are read by [`app.config.js`](app.config.js):
 
 ```bash
-EXPO_PUBLIC_API_BASE_URL=https://your-mutqin-backend.example.com/v1
+EXPO_PUBLIC_API_BASE_URL=https://your-Musafir-backend.example.com/v1
 EXPO_PUBLIC_AUDIO_BASE_URL=https://your-audio-host.example.com
 ```
 
-`EXPO_PUBLIC_API_BASE_URL` currently defaults to `https://api.mutqin.app/v1`, which is a placeholder until the Mutqin backend is deployed. The AlAdhan prayer-time request is independent of this backend URL.
+`EXPO_PUBLIC_API_BASE_URL` currently defaults to `https://api.Musafir.app/v1`, which is a placeholder until the Musafir backend is deployed. The AlAdhan prayer-time request is independent of this backend URL.
 
 After changing an Expo public environment variable, restart Metro. A new native/EAS build is only required when the value must be baked into a distributed binary.
 
 ## Hifz evaluation service
 
-[`mutqin-ai-service`](mutqin-ai-service/) contains a separate FastAPI prototype for `POST /hifz/evaluate`. It retrieves canonical ayah text, transcribes Quran recitation, aligns the recognized words with the expected passage, and returns word-level evaluation results.
+[`Musafir-ai-service`](Musafir-ai-service/) contains a separate FastAPI prototype for `POST /hifz/evaluate`. It retrieves canonical ayah text, transcribes Quran recitation, aligns the recognized words with the expected passage, and returns word-level evaluation results.
 
 The workflow and service contract exist, but the AI feature still needs:
 
@@ -104,7 +104,7 @@ The workflow and service contract exist, but the AI feature still needs:
 - Authentication, rate limiting, monitoring, and secure deployment
 - Clear user confirmation before evaluation results update progress
 
-See [`mutqin-ai-service/README.md`](mutqin-ai-service/README.md) for setup and deployment details.
+See [`Musafir-ai-service/README.md`](Musafir-ai-service/README.md) for setup and deployment details.
 
 ## Project structure
 
@@ -112,7 +112,7 @@ See [`mutqin-ai-service/README.md`](mutqin-ai-service/README.md) for setup and d
 app/                         Expo Router route files
 assets/db/                   Bundled SQLite content database
 assets/fonts/                Bundled Quran font
-mutqin-ai-service/           Standalone Hifz evaluation backend prototype
+Musafir-ai-service/           Standalone Hifz evaluation backend prototype
 src/
   components/                Shared application components
   design-system/             Tokens, primitives, and reusable UI components
@@ -138,7 +138,7 @@ npm run typecheck
 The standalone Hifz service has its own Python test suite:
 
 ```bash
-cd mutqin-ai-service
+cd Musafir-ai-service
 pytest tests/ -v
 ```
 
