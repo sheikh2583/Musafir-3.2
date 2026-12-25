@@ -1,154 +1,97 @@
 # Musafir
 
-Musafir is an offline-first Islamic learning application built with React Native, Expo, and Expo Router. It combines Quran reading, an Islamic reference library, daily worship utilities, local progress tracking, and an in-development AI-assisted Hifz workflow.
+An offline-first Islamic learning app for Android, built with React Native and Expo. It brings the full Quran, six hadith collections, duas, prayer times and Qibla into one app that keeps working without a connection.
 
-## Current project status
+## Features
 
-The Android application is usable as a development build, but it is not yet production-ready.
-
-| Area | Current condition |
-| --- | --- |
-| Quran | Complete 114-surah reader with Arabic, English, and combined modes, Uthmani font, last-read tracking, daily ayah, and verse bookmarks |
-| Islamic library | Offline Hadith collections, categorized duas, the 99 Names of Allah, search, and unified bookmarks |
-| Prayer | Device-location prayer times from AlAdhan, one-second live countdown, cached data, accurate offline calculation, and Qibla compass |
-| Home | Live prayer summary, date-based daily ayah and hadith, Hifz progress, and quick actions |
-| Hifz | Session setup, recording, evaluation contract, word-level results, summary, and revision tracking are scaffolded |
-| Settings and onboarding | Theme, notification preferences, language scaffolding, permissions, and onboarding flow |
-| Backend | The general Musafir API, authentication, cloud synchronization, and production AI hosting are not deployed |
+| Area | What you get |
+|---|---|
+| **Quran** | All 114 surahs in Arabic, English or both, with Uthmani script, last-read tracking, a daily ayah and verse bookmarks |
+| **Library** | Hadith, categorised duas and the 99 Names of Allah, with search and shared bookmarks |
+| **Prayer** | Prayer times for your location, a live countdown, an offline calculator and a Qibla compass |
+| **Hifz** | Memorisation sessions with recording, word-level results, summaries and revision tracking (in active development) |
+| **Home** | Next prayer, daily ayah and hadith, Hifz progress and quick actions |
+| **Settings** | Themes, notification preferences, permissions and guided onboarding |
 
 ## Offline content
 
-The bundled [`assets/db/quran-content.db`](assets/db/quran-content.db) currently contains:
+The app ships with a SQLite database and installs it on first launch:
 
 - 114 surahs and 6,236 ayahs
 - 33,511 hadiths across six collections
-- 70 verified duas
+- 70 duas
 - 99 Names of Allah
 
-The database is installed automatically on first launch. When the bundled content version changes, Musafir replaces reference-content tables while preserving user-owned bookmarks and Hifz progress.
+Content updates replace the reference tables and keep each user's bookmarks and Hifz progress.
 
-## Prayer-time behavior
+## How prayer times work
 
-Prayer times are no longer hardcoded.
+1. The app asks for the device's location.
+2. It fetches the day's times from the AlAdhan API and caches them.
+3. Without a connection, the `adhan` library calculates the times on the device.
+4. The countdown runs locally, and the screen shows which source is in use.
 
-1. The app requests the device's foreground location.
-2. It fetches coordinate-based daily timings from the public AlAdhan API.
-3. React Query persists the result locally for restarts and temporary loss of connectivity.
-4. If the request fails, the `adhan` library performs the astronomical calculation on the device.
-5. The next-prayer state and countdown are recalculated locally every second; no repeated API request is needed for the timer.
+## Stack
 
-The prayer screen identifies whether the displayed schedule came from AlAdhan or the offline calculator. The selected calculation method is passed to both providers.
+Expo SDK 51, React Native 0.74, Expo Router, TypeScript, SQLite, Zustand, MMKV and TanStack Query.
 
-## Technology
+## Quick start
 
-- Expo SDK 51 and React Native 0.74
-- Expo Router with typed routes
-- TypeScript
-- SQLite for reference content and user records
-- MMKV and Zustand for local application state
-- TanStack React Query with persisted caching
-- AlAdhan API with `adhan` offline fallback
-- KFGQPC Uthmanic Script HAFS font
-- Python/FastAPI Hifz evaluation service prototype
+Musafir uses native modules, so it runs in a development build instead of Expo Go.
 
-## Getting started
-
-Install the dependencies:
-
-```bash
+```sh
 npm install
-```
-
-Musafir uses native modules and should be run with a development client rather than Expo Go.
-
-### Android over USB
-
-Connect an Android phone with USB debugging enabled, accept the authorization prompt, and confirm that `adb devices` reports it as `device` rather than `offline`.
-
-```bash
-adb reverse tcp:8081 tcp:8081
-npx expo start --dev-client --localhost --clear
-```
-
-Open the installed Musafir development app on the phone. After the first successful start, `--clear` is normally unnecessary unless Metro has stale assets or cached modules.
-
-To create/install a local native development build:
-
-```bash
 npx expo run:android
 ```
 
-Alternatively, create an EAS development APK using the `development` profile in [`eas.json`](eas.json).
+To reconnect an installed development build over USB:
 
-## Environment configuration
+```sh
+adb reverse tcp:8081 tcp:8081
+npx expo start --dev-client --localhost
+```
 
-Optional environment variables are read by [`app.config.js`](app.config.js):
+You can also build a development APK with the `development` profile in [`eas.json`](eas.json).
 
-```bash
-EXPO_PUBLIC_API_BASE_URL=https://your-Musafir-backend.example.com/v1
+### Configuration
+
+[`app.config.js`](app.config.js) reads two optional variables:
+
+```sh
+EXPO_PUBLIC_API_BASE_URL=https://your-backend.example.com/v1
 EXPO_PUBLIC_AUDIO_BASE_URL=https://your-audio-host.example.com
 ```
 
-`EXPO_PUBLIC_API_BASE_URL` currently defaults to `https://api.Musafir.app/v1`, which is a placeholder until the Musafir backend is deployed. The AlAdhan prayer-time request is independent of this backend URL.
+Reading, search and prayer times work without them.
 
-After changing an Expo public environment variable, restart Metro. A new native/EAS build is only required when the value must be baked into a distributed binary.
+### Checks
 
-## Hifz evaluation service
+```sh
+npm run typecheck
+npm run lint
+npm test
+```
 
-[`Musafir-ai-service`](Musafir-ai-service/) contains a separate FastAPI prototype for `POST /hifz/evaluate`. It retrieves canonical ayah text, transcribes Quran recitation, aligns the recognized words with the expected passage, and returns word-level evaluation results.
-
-The workflow and service contract exist, but the AI feature still needs:
-
-- Correction of edge cases around session ranges and Quranic marks
-- Real-device and real-recitation accuracy benchmarking
-- Authentication, rate limiting, monitoring, and secure deployment
-- Clear user confirmation before evaluation results update progress
-
-See [`Musafir-ai-service/README.md`](Musafir-ai-service/README.md) for setup and deployment details.
-
-## Project structure
+## Layout
 
 ```text
-app/                         Expo Router route files
-assets/db/                   Bundled SQLite content database
-assets/fonts/                Bundled Quran font
-Musafir-ai-service/           Standalone Hifz evaluation backend prototype
+app/                 Expo Router routes
+assets/              content database, Quran font and icons
 src/
-  components/                Shared application components
-  design-system/             Tokens, primitives, and reusable UI components
-  features/                  Quran, library, bookmarks, prayer, Hifz, home, settings
-  services/                  API, AI-provider, prayer-provider, and storage services
-  stores/                    Cross-feature Zustand stores
-  hooks/                     Shared hooks
-  lib/                       Query, date/time, RTL, and framework utilities
-  config/                    Runtime configuration and dependency composition
-  constants/                 Shared domain constants
+  features/          Quran, library, bookmarks, prayer, Hifz, home, settings, onboarding
+  design-system/     tokens, primitives and reusable UI
+  components/        shared components
+  services/          API, prayer and storage services
+  stores/            shared state
+  hooks/  lib/  config/  constants/
 ```
 
-Features expose their public surface through their own `index.ts`. Code outside a feature should not import its internal screens, components, stores, hooks, or API modules directly.
+Each feature exposes its public surface through its own `index.ts`.
 
-## Verification
+## Roadmap
 
-Run the TypeScript check before committing changes:
+Next up: the hosted Hifz evaluation service, accounts with cloud sync, and recitation audio. See [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md) for the original plan.
 
-```bash
-npm run typecheck
-```
+## Team
 
-The standalone Hifz service has its own Python test suite:
-
-```bash
-cd Musafir-ai-service
-pytest tests/ -v
-```
-
-## Main remaining work
-
-- Deploy and secure the Hifz evaluation service
-- Implement authentication and cloud synchronization
-- Configure a reliable Quran recitation audio host
-- Complete notification scheduling and prayer-setting controls
-- Add broader automated mobile tests, accessibility review, and translation coverage
-- Perform release QA and prepare production builds
-
-See [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md) for the original implementation plan. Some earlier phase labels in that document may not reflect features that have since been completed.
+[@Monajir](https://github.com/Monajir), [@sheikh2583](https://github.com/sheikh2583), [@sssatty](https://github.com/sssatty) and [@thesohannur](https://github.com/thesohannur)
